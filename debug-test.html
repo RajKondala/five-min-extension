@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extension Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .debug-info {
+            background: #f5f5f5;
+            padding: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .extension-status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status-ok { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Extension Debug Test Page</h1>
+    
+    <div class="test-section">
+        <h2>Extension Status</h2>
+        <div id="extension-status" class="extension-status">
+            Checking extension status...
+        </div>
+        <button onclick="checkExtensionStatus()">Refresh Status</button>
+        <button onclick="testAlert()">Test Alert Now</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Debug Information</h2>
+        <div id="debug-info" class="debug-info">
+            Debug info will appear here...
+        </div>
+        <button onclick="clearDebugInfo()">Clear Debug</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Content Script Test</h2>
+        <p>This page tests if the content script can inject and display modal alerts.</p>
+        <p>Current URL: <code id="current-url"></code></p>
+        <p>Page ready at: <span id="page-load-time"></span></p>
+    </div>
+
+    <script>
+        const debugInfo = document.getElementById('debug-info');
+        const extensionStatus = document.getElementById('extension-status');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugInfo.textContent += `[${timestamp}] ${message}\n`;
+            console.log(message);
+        }
+
+        function checkExtensionStatus() {
+            log('Checking extension status...');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                try {
+                    chrome.runtime.sendMessage({ action: 'ping' }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('Extension error: ' + chrome.runtime.lastError.message);
+                            extensionStatus.className = 'extension-status status-error';
+                            extensionStatus.textContent = 'Extension not responding: ' + chrome.runtime.lastError.message;
+                        } else if (response && response.pong) {
+                            log('Extension is active and responding');
+                            extensionStatus.className = 'extension-status status-ok';
+                            extensionStatus.textContent = 'Extension is active and responding ✓';
+                            
+                            // Check timer status
+                            chrome.runtime.sendMessage({ action: 'getTimeRemaining' }, (timerResponse) => {
+                                if (timerResponse) {
+                                    log(`Timer status: Running=${timerResponse.isTimerRunning}, Remaining=${timerResponse.timeRemaining}ms`);
+                                }
+                            });
+                        } else {
+                            log('Extension ping failed - no response');
+                            extensionStatus.className = 'extension-status status-error';
+                            extensionStatus.textContent = 'Extension ping failed - no response';
+                        }
+                    });
+                } catch (error) {
+                    log('Error communicating with extension: ' + error.message);
+                    extensionStatus.className = 'extension-status status-error';
+                    extensionStatus.textContent = 'Error: ' + error.message;
+                }
+            } else {
+                log('Chrome extension APIs not available');
+                extensionStatus.className = 'extension-status status-error';
+                extensionStatus.textContent = 'Chrome extension APIs not available';
+            }
+        }
+
+        function testAlert() {
+            log('Testing alert display...');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                try {
+                    chrome.runtime.sendMessage({ action: 'showAlert' }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('Alert test error: ' + chrome.runtime.lastError.message);
+                        } else {
+                            log('Alert test message sent to background script');
+                        }
+                    });
+                } catch (error) {
+                    log('Error testing alert: ' + error.message);
+                }
+            } else {
+                log('Cannot test alert - extension APIs not available');
+            }
+        }
+
+        function clearDebugInfo() {
+            debugInfo.textContent = '';
+        }
+
+        // Initialize page
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('page-load-time').textContent = new Date().toLocaleString();
+        
+        // Auto-check extension status on load
+        setTimeout(checkExtensionStatus, 1000);
+        
+        log('Debug test page loaded');
+    </script>
+</body>
+</html>

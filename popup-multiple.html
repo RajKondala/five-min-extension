@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple Timed Alerts</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <div class="header">
+            <h1>Timed Alerts</h1>
+            <div class="global-controls">
+                <button id="start-stop-btn" class="start-stop-btn">Start All</button>
+                <button id="add-alert-btn" class="add-btn">+ Add Alert</button>
+            </div>
+        </div>
+        
+        <div class="alerts-container">
+            <div id="alerts-list" class="alerts-list">
+                <!-- Alert items will be dynamically added here -->
+            </div>
+        </div>
+
+        <div class="status-section">
+            <div id="status" class="status"></div>
+        </div>
+    </div>
+
+    <!-- Alert Edit Modal -->
+    <div id="alert-modal" class="alert-modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Alert</h2>
+                <button id="modal-close" class="modal-close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="alert-message">Custom Message:</label>
+                    <textarea id="alert-message" placeholder="Enter your custom alert message..." rows="3"></textarea>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="interval-select">Alert Interval:</label>
+                    <select id="interval-select">
+                        <option value="custom" selected>Custom...</option>
+                        <option value="60">1 minute</option>
+                        <option value="300">5 minutes</option>
+                        <option value="600">10 minutes</option>
+                        <option value="900">15 minutes</option>
+                        <option value="1800">30 minutes</option>
+                        <option value="3600">1 hour</option>
+                    </select>
+                </div>
+                
+                <div id="custom-interval-group" class="setting-group custom-interval-group">
+                    <label>Custom Interval:</label>
+                    <div class="custom-interval-inputs">
+                        <div class="input-group">
+                            <input type="number" id="custom-minutes" min="0" max="59" value="0" placeholder="0">
+                            <label for="custom-minutes">min</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" id="custom-seconds" min="1" max="59" value="10" placeholder="10">
+                            <label for="custom-seconds">sec</label>
+                        </div>
+                    </div>
+                    <div class="custom-interval-note">
+                        Minimum: 1 second, Maximum: 59 minutes 59 seconds
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="save-alert-btn" class="save-btn">Save Alert</button>
+                <button id="cancel-alert-btn" class="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

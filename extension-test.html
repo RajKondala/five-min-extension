@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Extension Test Page</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            line-height: 1.6;
+        }
+        .test-section { 
+            margin: 30px 0; 
+            padding: 20px; 
+            border: 2px solid #ddd; 
+            border-radius: 8px;
+        }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        button { 
+            padding: 12px 20px; 
+            margin: 10px 5px; 
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .instructions {
+            background: #f0f8ff;
+            padding: 15px;
+            border-left: 4px solid #007AFF;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Extension Test Page</h1>
+    
+    <div class="instructions">
+        <h3>How to Test Your Extension:</h3>
+        <ol>
+            <li><strong>Load Extension:</strong> Go to chrome://extensions/, enable Developer mode, click "Load unpacked", select your extension folder</li>
+            <li><strong>Open This Page:</strong> Navigate to this page in Chrome (you're here now!)</li>
+            <li><strong>Test Extension:</strong> Click the extension icon in the toolbar and test features</li>
+            <li><strong>Check Console:</strong> Press F12 and look for extension logs</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 Extension Testing</h2>
+        <p>Click the Timed Alert Extension icon in your Chrome toolbar and:</p>
+        <ul>
+            <li>✅ Check if countdown timer shows (should show a time like "00:10")</li>
+            <li>✅ Click "Test Alert" to see if modal appears</li>
+            <li>✅ Click "Start Timer" and wait for alert</li>
+            <li>✅ Try custom intervals (like 5 seconds for quick testing)</li>
+        </ul>
+        
+        <button onclick="checkForExtension()">Check if Extension is Active</button>
+        <div id="extension-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📝 Console Check</h2>
+        <p>Press <strong>F12</strong> to open Developer Tools, then check the <strong>Console</strong> tab for:</p>
+        <ul>
+            <li>"Content script loaded on: [this page URL]"</li>
+            <li>Any error messages in red</li>
+            <li>Extension communication logs</li>
+        </ul>
+        
+        <button onclick="logTestMessage()">Generate Test Log</button>
+    </div>
+
+    <div class="test-section">
+        <h2>🔧 Background Script Debug</h2>
+        <p>To check the background script:</p>
+        <ol>
+            <li>Go to <code>chrome://extensions/</code></li>
+            <li>Find "Timed Alert Extension"</li>
+            <li>Click "service worker" (or "background page")</li>
+            <li>Look for logs like "Background script loaded"</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>⚡ Quick Tests</h2>
+        <button onclick="testModalDisplay()">Test Modal Styling</button>
+        <button onclick="testPageInteraction()">Test Page Interaction</button>
+        
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        console.log("🧪 Extension test page loaded");
+        console.log("📍 Page URL:", window.location.href);
+        console.log("⏰ Timestamp:", new Date().toISOString());
+
+        // This should trigger when content script loads
+        window.addEventListener('load', () => {
+            console.log("✅ Page fully loaded, waiting for content script...");
+            
+            setTimeout(() => {
+                console.log("🔍 Checking for extension presence after 2 seconds...");
+                checkForExtension();
+            }, 2000);
+        });
+
+        function checkForExtension() {
+            const status = document.getElementById('extension-status');
+            
+            // The content script should be injected by the extension
+            // We can't directly check chrome.runtime here since we're not the extension
+            // Instead, we check if the extension has injected any content
+            
+            const hasExtensionCSS = document.querySelector('link[href*="styles.css"]') || 
+                                   document.querySelector('style[id*="timed-alert"]');
+            
+            if (hasExtensionCSS) {
+                status.innerHTML = '<span class="success">✅ Extension CSS detected</span>';
+            } else {
+                status.innerHTML = '<span class="error">❌ Extension not detected - check if it\'s loaded and enabled</span>';
+            }
+            
+            console.log("🔍 Extension detection complete");
+        }
+
+        function logTestMessage() {
+            console.log("📝 Test message generated at:", new Date().toISOString());
+            console.log("🌐 User agent:", navigator.userAgent);
+            console.log("📊 Page ready state:", document.readyState);
+        }
+
+        function testModalDisplay() {
+            console.log("🎭 Testing modal display...");
+            
+            // Create a test modal similar to the extension's
+            const backdrop = document.createElement('div');
+            backdrop.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background-color: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(5px);
+                z-index: 999999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: white;
+                border-radius: 12px;
+                padding: 32px;
+                max-width: 400px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                text-align: center;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            `;
+            
+            modal.innerHTML = `
+                <h2 style="margin: 0 0 16px 0; color: #333;">Test Modal</h2>
+                <p style="margin: 0 0 24px 0; color: #666;">This tests if modal styling works correctly on this page.</p>
+                <button onclick="this.closest('[style*=fixed]').remove()" 
+                        style="background: #007AFF; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+                    Close Test Modal
+                </button>
+            `;
+            
+            backdrop.appendChild(modal);
+            document.body.appendChild(backdrop);
+            
+            document.getElementById('test-results').innerHTML = 
+                '<span class="success">✅ Test modal displayed - check if backdrop blur works</span>';
+        }
+
+        function testPageInteraction() {
+            console.log("🖱️ Testing page interaction...");
+            
+            const results = document.getElementById('test-results');
+            results.innerHTML = '<span class="success">✅ Page interaction working</span>';
+            
+            // Test if we can modify the page
+            const testDiv = document.createElement('div');
+            testDiv.style.cssText = `
+                background: #e8f5e8;
+                padding: 10px;
+                border: 1px solid #4caf50;
+                border-radius: 4px;
+                margin: 10px 0;
+            `;
+            testDiv.textContent = '✅ Dynamic content injection works';
+            results.appendChild(testDiv);
+            
+            setTimeout(() => {
+                testDiv.remove();
+            }, 3000);
+        }
+
+        // Listen for any messages (won't work unless we're in extension context)
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            console.log("🔌 Chrome extension API available");
+        } else {
+            console.log("❌ Chrome extension API not available (this is normal for regular web pages)");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Timed Alert Extension",
+  "version": "1.0",
+  "description": "Shows configurable timed alerts with modal overlay",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Configure Alerts"
+  },
+  "host_permissions": ["<all_urls>"]
+}

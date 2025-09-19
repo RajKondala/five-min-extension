@@ -1,0 +1,162 @@
+/* Styles for the timed alert modal */
+
+/* Backdrop with blur effect */
+.timed-alert-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal container */
+.timed-alert-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000000;
+  animation: timed-alert-fadeIn 0.3s ease-out;
+}
+
+/* Modal content */
+.timed-alert-content {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  min-width: 400px;
+  max-width: 500px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  position: relative;
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Close button (X) */
+.timed-alert-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.timed-alert-close:hover {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+/* Modal header */
+.timed-alert-header {
+  margin: 0 0 16px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Modal message */
+.timed-alert-message {
+  margin: 0 0 24px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #666;
+}
+
+/* Dismiss button */
+.timed-alert-dismiss {
+  background: #007AFF;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+}
+
+.timed-alert-dismiss:hover {
+  background: #0056b3;
+  transform: translateY(-1px);
+}
+
+.timed-alert-dismiss:active {
+  transform: translateY(0);
+}
+
+.timed-alert-dismiss:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.3);
+}
+
+/* Fade in animation */
+@keyframes timed-alert-fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .timed-alert-content {
+    background: #2d2d2d;
+    color: white;
+  }
+  
+  .timed-alert-header {
+    color: white;
+  }
+  
+  .timed-alert-message {
+    color: #ccc;
+  }
+  
+  .timed-alert-close {
+    color: #ccc;
+  }
+  
+  .timed-alert-close:hover {
+    background-color: #404040;
+    color: white;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .timed-alert-content {
+    min-width: 300px;
+    padding: 24px;
+    margin: 20px;
+  }
+  
+  .timed-alert-header {
+    font-size: 20px;
+  }
+  
+  .timed-alert-message {
+    font-size: 14px;
+  }
+}

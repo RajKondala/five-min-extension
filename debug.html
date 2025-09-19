@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Extension Debug Helper</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+        button { padding: 10px 15px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Extension Debug Helper</h1>
+    
+    <div class="debug-section">
+        <h2>Content Script Test</h2>
+        <button onclick="testContentScript()">Test Content Script</button>
+        <div id="content-result"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Extension Detection</h2>
+        <button onclick="checkExtension()">Check Extension</button>
+        <div id="extension-result"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Manual Alert Test</h2>
+        <button onclick="manualAlert()">Show Manual Alert</button>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Console Logs</h2>
+        <p>Check the browser console (F12) for detailed logs.</p>
+    </div>
+    
+    <script>
+        console.log("Debug page loaded");
+        
+        function testContentScript() {
+            const result = document.getElementById('content-result');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                result.innerHTML = '<span class="success">✓ Chrome extension API available</span>';
+                console.log("Chrome extension API is available");
+            } else {
+                result.innerHTML = '<span class="error">✗ Chrome extension API not available</span>';
+                console.log("Chrome extension API is NOT available");
+            }
+        }
+        
+        function checkExtension() {
+            const result = document.getElementById('extension-result');
+            
+            try {
+                // Try to trigger the content script message listener
+                if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+                    result.innerHTML = '<span class="success">✓ Extension context detected</span>';
+                    
+                    // Try to communicate with background script
+                    chrome.runtime.sendMessage({action: 'ping'}, (response) => {
+                        if (chrome.runtime.lastError) {
+                            result.innerHTML += '<br><span class="error">✗ Background script communication failed: ' + chrome.runtime.lastError.message + '</span>';
+                        } else {
+                            result.innerHTML += '<br><span class="success">✓ Background script responsive</span>';
+                        }
+                    });
+                } else {
+                    result.innerHTML = '<span class="error">✗ Not running as extension</span>';
+                }
+            } catch (error) {
+                result.innerHTML = '<span class="error">✗ Error: ' + error.message + '</span>';
+                console.error("Extension check error:", error);
+            }
+        }
+        
+        function manualAlert() {
+            console.log("Manual alert triggered");
+            
+            // Create a test modal manually
+            const backdrop = document.createElement('div');
+            backdrop.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0,0,0,0.5);
+                backdrop-filter: blur(5px);
+                z-index: 999999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                text-align: center;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            `;
+            modal.innerHTML = `
+                <h2>Test Alert</h2>
+                <p>This is a manual test alert to verify styling works.</p>
+                <button onclick="this.closest('[style*=fixed]').remove()">Close</button>
+            `;
+            
+            backdrop.appendChild(modal);
+            document.body.appendChild(backdrop);
+        }
+        
+        // Check if content script is loaded
+        window.addEventListener('load', () => {
+            console.log("Page loaded, URL:", window.location.href);
+            
+            setTimeout(() => {
+                console.log("Checking for extension content script...");
+                if (window.chrome && window.chrome.runtime) {
+                    console.log("Chrome runtime available");
+                } else {
+                    console.log("Chrome runtime NOT available");
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
